@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><div id="boot"><h1>CAR RACE-MULTIPLAYER</h1><div class="bar"><i id="bootBar"></i></div><p id="bootMsg">Starting...</p><p id="bootSto"></p></div>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head><body><div id="boot"><h1>CAR RACE-MULTIPLAYER</h1><div class="bar"><i id="bootBar"></i></div><p id="bootMsg">Starting...</p><p id="bootSto"></p></div>
 <title>Car Race-Multiplayer</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#05070c">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -238,11 +239,11 @@ input.codein{text-align:center;letter-spacing:.5em;font-size:34px}
     <div class="speedo"><div id="spd">0</div><small>KM/H</small><div class="sbar"><i id="spdbar"></i></div></div>
     <div id="cd" class="hide">3</div>
     <div id="tags"></div>
-    <div class="smallbtns"><button id="bPause">II</button><button id="bResp">Respawn</button></div>
-    <button class="hbtn" id="btnL" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
-    <button class="hbtn" id="btnR" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
-    <button class="hbtn gas" id="btnG" aria-label="Go forward"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l8-8 8 8"/></svg><span>GO</span></button>
-    <button class="hbtn brk" id="btnB" aria-label="Brake or reverse"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l8 8 8-8"/></svg><span>BRAKE</span></button>
+    <div class="smallbtns"><button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button><button id="bResp"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>Respawn</button></div>
+    <button class="hbtn" id="btnL" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M18 3.5L5.5 12 18 20.5z"/></svg></button>
+    <button class="hbtn" id="btnR" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M6 3.5L18.5 12 6 20.5z"/></svg></button>
+    <button class="hbtn gas" id="btnG" aria-label="Go forward"><svg viewBox="0 0 24 24"><path d="M12 2L21.5 10V13.5L12 5.5 2.5 13.5V10z"/><path d="M12 10L21.5 18V21.5L12 13.5 2.5 21.5V18z"/></svg><span>GO</span></button>
+    <button class="hbtn brk" id="btnB" aria-label="Brake or reverse"><svg viewBox="0 0 24 24" stroke="none"><circle cx="12" cy="12" r="9.5" fill="#dfe3ea"/><circle cx="12" cy="12" r="3.4" fill="#2a2d34"/><g fill="#2a2d34"><circle cx="18" cy="12" r="1.2"/><circle cx="15" cy="17.2" r="1.2"/><circle cx="9" cy="17.2" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="9" cy="6.8" r="1.2"/><circle cx="15" cy="6.8" r="1.2"/></g><path d="M16.5 3.6A9.5 9.5 0 0 1 21.5 12L18 12A6 6 0 0 0 15.6 6.9z" fill="#ff3b3b"/></svg><span>BRAKE</span></button>
   </div>
   <div id="editbar" class="glass hide"><b class="title" style="font-size:15px">Move &amp; resize</b><span id="editHint" class="note" style="margin:0">Tap a button, drag it, use the slider.</span><input type="range" id="editSize" min="56" max="170" value="92"><button class="btn alt" id="editReset" style="min-width:0;padding:8px 14px">Reset</button><button class="btn green" id="editDone" style="min-width:0;padding:8px 18px">Done</button></div>
 
@@ -3124,8 +3125,8 @@ start();
 </script>
 <script>
 /* ===== update check: asks GitHub for the newest release. Raise APP_VERSION with every update. ===== */
-const APP_VERSION = 2;
-if (window.Capacitor) fetch('https://api.github.com/repos/jaymahajan1523-cpu/Car-Race---Multiplayer-/releases/latest').then(r => r.json()).then(rel => {
+const APP_VERSION = 3;
+if (window.Capacitor) fetch('https://api.github.com/repos/jaymahajan1523-cpu/Racing-Multiplayer-./releases/latest').then(r => r.json()).then(rel => {
   const v = parseInt(String(rel.tag_name || '').slice(1), 10), apk = (rel.assets || []).find(a => a.name.endsWith('.apk'));
   if (!(v > APP_VERSION) || !apk) return;
   const d = document.createElement('div');
@@ -3135,4 +3136,28 @@ if (window.Capacitor) fetch('https://api.github.com/repos/jaymahajan1523-cpu/Car
   document.body.appendChild(d);
 }).catch(() => {});
 </script>
-</body></html>
+<style id="hud2">
+.hbtn{--c:#2fa8ff;--gl:rgba(47,168,255,.55);border:5px solid var(--c);background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px),radial-gradient(circle at 50% 30%,#444955 0,#1a1d23 58%,#0a0b0e 100%);box-shadow:0 0 0 3px #a3aab6,0 0 0 5px #15171c,0 0 22px 3px var(--gl),inset 0 0 16px var(--gl),inset 0 4px 8px rgba(255,255,255,.16),0 8px 16px rgba(0,0,0,.55);transition:transform .06s,box-shadow .06s}
+.hbtn.gas{--c:#2cdc6d;--gl:rgba(44,220,109,.55)}.hbtn.brk{--c:#ff3846;--gl:rgba(255,56,70,.55)}
+.hbtn.down{background:radial-gradient(circle at 50% 30%,#59606e 0,#262a32 58%,#101216 100%);border-color:var(--c);transform:scale(.93);box-shadow:0 0 0 3px #d6dbe4,0 0 0 5px #15171c,0 0 34px 8px var(--gl),inset 0 0 26px var(--gl),0 3px 8px rgba(0,0,0,.6)}
+.hbtn svg{width:44%;height:44%;fill:#eef1f6;stroke:#eef1f6;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.hbtn.gas svg,.hbtn.brk svg{margin-bottom:16%;width:40%;height:40%}
+.hbtn span{bottom:15%;font-weight:900;letter-spacing:.08em;font-size:clamp(9px,2.2vh,14px);opacity:1;text-shadow:0 2px 4px #000}
+.hudbox#tmr{position:relative;padding:8px 26px 8px 52px;font-style:italic;font-size:clamp(16px,4vh,28px);color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13.5' r='8'/%3E%3Cpath d='M12 9.5v4.5l3 2M9.5 2.5h5M12 2.5v3'/%3E%3C/svg%3E") no-repeat 16px center/24px,linear-gradient(180deg,#30343d,#0f1115);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);box-shadow:inset 6px 0 0 #e0222d,inset -6px 0 0 #e0222d;border-radius:0;text-shadow:0 2px 4px #000}
+.hudbox#pos{background:linear-gradient(180deg,#30343d,#0f1115);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);border-radius:0;padding:8px 22px}
+.smallbtns{top:calc(var(--safe-t) + 56px);gap:10px}
+.smallbtns button{display:flex;align-items:center;gap:7px;padding:9px 18px;border:0;border-radius:0;font-family:var(--disp);font-weight:800;font-size:clamp(13px,2.8vh,17px);color:#fff;background:linear-gradient(180deg,#363a44,#14161b);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.smallbtns button svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.smallbtns #bPause{padding:9px 22px}.smallbtns #bPause svg{fill:#fff;stroke:none}
+.smallbtns button:active{filter:brightness(1.4)}
+#board{top:calc(var(--safe-t) + 112px)}
+.progwrap{width:min(46vw,380px);height:16px;border-radius:10px;background:linear-gradient(#040507,#1b1e25);border:2px solid #8a929e;box-shadow:0 0 0 2px #14161b,0 4px 12px rgba(0,0,0,.55)}
+#prog{position:relative;border-radius:8px;background:linear-gradient(180deg,#9be6ff,#1d9bff 55%,#0a64d6);box-shadow:0 0 12px #2fa8ff,inset 0 2px 3px rgba(255,255,255,.55)}
+#prog::after{content:'';position:absolute;right:0;top:0;bottom:0;width:7px;border-radius:5px;background:#fff;box-shadow:0 0 10px #fff,0 0 18px #2fa8ff}
+.mini{border:2px solid rgba(200,210,225,.42);border-radius:22px;background:radial-gradient(circle at 50% 40%,rgba(30,36,52,.7),rgba(6,8,14,.78));box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 0 18px rgba(0,0,0,.55)}
+.speedo{width:clamp(200px,36vw,330px);height:clamp(74px,25vh,108px);padding-top:clamp(8px,3.4vh,18px);box-sizing:border-box;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M4 98L44 50Q70 22 150 14Q230 22 256 50L296 98Z' fill='rgba(8,12,22,0.88)' stroke='%233ab4ff' stroke-width='3'/%3E%3Cpath d='M30 74Q150 8 270 74' fill='none' stroke='rgba(255,255,255,0.18)' stroke-width='2' stroke-dasharray='2 7'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 0 9px rgba(47,168,255,.5))}
+#spd{font-style:italic;font-size:clamp(30px,9.5vh,58px)}
+.speedo small{font-weight:800;color:#e6ecf7;letter-spacing:.14em;margin-top:2px}
+.speedo .sbar{width:46%;height:4px;margin-top:5px;box-shadow:0 0 8px rgba(47,168,255,.6)}
+#pos:empty{display:none}
+</style></body></html>
