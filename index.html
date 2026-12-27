@@ -3124,7 +3124,7 @@ start();
 </script>
 <script>
 /* ===== update check: asks GitHub for the newest release. Raise APP_VERSION with every update. ===== */
-const APP_VERSION = 1;
+const APP_VERSION = 2;
 if (window.Capacitor) fetch('https://api.github.com/repos/jaymahajan1523-cpu/Car-Race---Multiplayer-/releases/latest').then(r => r.json()).then(rel => {
   const v = parseInt(String(rel.tag_name || '').slice(1), 10), apk = (rel.assets || []).find(a => a.name.endsWith('.apk'));
   if (!(v > APP_VERSION) || !apk) return;
