@@ -1,0 +1,27 @@
+name: Release APK
+on:
+  workflow_run:
+    workflows: ["Build APK"]
+    types: [completed]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: CarRace-APK
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -o 'APP_VERSION = [0-9]*' index.html | grep -o '[0-9]*$')
+          gh release create "v$V" app-debug.apk --title "Update $V" --notes "New update" || gh release upload "v$V" app-debug.apk --clobber
