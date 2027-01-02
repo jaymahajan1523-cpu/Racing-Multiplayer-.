@@ -15,7 +15,7 @@ jobs:
       - name: Web files
         run: |
           mkdir www
-          cp index.html manifest.webmanifest sw.js *.png www/
+          cp index.html manifest.webmanifest sw.js *.png *.bin www/
       - name: Android project
         run: |
           npm init -y
