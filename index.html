@@ -354,14 +354,14 @@ const m4 = {
 const CARS = [
   { id: 0, name: 'Maruti Wagon R VXI', kmh: 140, price: 0, type: 'Hatchback', desc: 'Tall city hatchback. Everyone starts with this one.' },
   { id: 1, name: 'Skoda Octavia', kmh: 170, price: 998, type: 'Sedan', desc: 'Roomy liftback sedan with steady handling.' },
-  { id: 2, name: 'Hyundai Verna', kmh: 195, price: 1150, type: 'Sedan', desc: 'Sharp-looking compact sedan, quick off the line.' },
+  { id: 2, name: 'Hyundai Creta', kmh: 195, price: 1150, type: 'SUV', desc: 'Popular compact SUV, quick off the line.' },
   { id: 3, name: 'Mercedes-Benz C-Class', kmh: 250, price: 1530, type: 'Luxury sedan', desc: 'Smooth luxury sedan with a strong top end.' },
   { id: 4, name: 'Porsche 911 Carrera', kmh: 308, price: 2510, type: 'Sports coupe', desc: 'Rear-engine icon. Sticks to the road.' },
   { id: 5, name: 'Ferrari 812 Superfast', kmh: 350, price: 2750, type: 'Grand tourer', desc: 'Long-nose V12 grand tourer.' },
-  { id: 6, name: 'Bugatti Chiron Profilee', kmh: 380, price: 3000, type: 'Hypercar', desc: 'Horseshoe grille, C-line sides, huge power.' },
-  { id: 7, name: 'McLaren Speedtail', kmh: 403, price: 2370, type: 'Hypercar', desc: 'Teardrop body built to slip through the air.' },
-  { id: 8, name: 'Koenigsegg Agera (2011)', kmh: 420, price: 2730, type: 'Hypercar', desc: 'Low, wide and wild with a big rear wing.' },
-  { id: 9, name: 'Maruti Omni Van', kmh: 500, price: 5000, type: 'Van', desc: 'A boxy van with a top speed nobody expects.' }
+  { id: 6, name: 'Bugatti Chiron Super Sport', kmh: 380, price: 3000, type: 'Hypercar', desc: 'Horseshoe grille, C-line sides, huge power.' },
+  { id: 7, name: 'McLaren 720S', kmh: 403, price: 2370, type: 'Hypercar', desc: 'Mid-engine supercar with a sharp body.' },
+  { id: 8, name: 'Koenigsegg One:1', kmh: 420, price: 2730, type: 'Hypercar', desc: 'Low, wide and wild with a big rear wing.' },
+  { id: 9, name: 'Suzuki Omni Van', kmh: 500, price: 5000, type: 'Van', desc: 'A boxy van with a top speed nobody expects.' }
 ];
 /* ===== bikes: ids 10-19, original low-poly shapes, prices match the cars ===== */
 const isBike = () => !!(SAVE && SAVE.car >= 10);
@@ -624,7 +624,7 @@ void main(){
     float blade = vn3(vec3(vW.x*14.0, vW.y*2.0, vW.z*14.0));
     base *= 1.0 + nr*fl*gr*(blade-0.5)*0.55;
     base *= 1.0 + asph*nr*(n3-0.5)*0.35;
-    puddle = smoothstep(0.52,0.6,vn3(vec3(vW.x*0.09,0.5,vW.z*0.09))); wetM = step(4.5,uLvl)*asph*(0.3+0.7*puddle); base *= 1.0-0.35*wetM;
+    puddle = smoothstep(0.52,0.6,vn3(vec3(vW.x*0.09,0.5,vW.z*0.09))); wetM = step(1.5,uLvl)*asph*(0.6+0.4*puddle); base *= 1.0-0.35*wetM;
     base *= 1.0 - step(1.5,uLvl)*(1.0-fl)*(1.0-gr)*(1.0-smoothstep(0.0,1.6,vW.y))*0.22*(0.5+n1);
     foliage = gr*(1.0-fl);
     float leaf = vn3(vW*2.4)*0.6 + n3*0.4;
@@ -1001,7 +1001,7 @@ function buildCarGeometry(spec) {
   const pil = (zf, thick) => {
     const s = cab[0].s + (cab[cab.length - 1].s - cab[0].s) * zf;
     let k = 0; while (k < cab.length - 2 && cab[k + 1].s < s) k++;
-    const a = cab[k], b = cab[k + 1], t = (s - a.s) / ((b.s - a.s) || 1);
+    const a = cab[k], b = cab[k + 1], t = (s - a.s) / ((b.dist - a.dist) || 1);
     const yb = lerp(a.yb, b.yb, t), yt = lerp(a.yt, b.yt, t), wb = lerp(a.wb, b.wb, t), wt = lerp(a.wt, b.wt, t), z = lerp(a.z, b.z, t);
     for (const sx of [1, -1]) {
       const o = 0.006 * sx;
@@ -1152,6 +1152,7 @@ function buildBikeGeometry(spec) {
   B(0, full ? 0.86 : 0.92, 0.73, 0.14, 0.07, 0.04, lin('#fff6df'), M_EMIS);
   const n = st === 'turbine' ? 0.11 : st === 'cafe' ? 0.065 : 0.075;
   for (const x of st === 'cafe' || st === 'turbine' ? [-0.2, 0.2] : [0.2]) T([x, st === 'turbine' ? 0.7 : 0.4, -0.3], [x, st === 'turbine' ? 0.76 : 0.52, -0.94], n * 1.7, ch);
+  if (spec.riderOnly) mb.n = 0;
   // rider
   T([0, 0.9, -0.3], [0, 1.28, 0.08], 0.26, suit);
   mb.sphere(0, 1.43, 0.18, 0.15, 0.15, 0.17, 14, 9, P, M_PAINT); B(0, 1.43, 0.34, 0.2, 0.07, 0.03, lin('#0b131a'), M_GLASS);
@@ -1169,7 +1170,36 @@ const CarModels = {
     const gl = R.gl, spec = CARSPEC[id];
     const g = spec.bike ? buildBikeGeometry(spec) : buildCarGeometry(spec);
     const model = { spec, body: g.mb.build(gl), wheel: buildWheelGeometry(spec).build(gl), wheelPos: g.wheelPos, L: spec.L, W: spec.W, H: Math.max.apply(null, spec.cab.map(c => c[1])) };
-    this.cache[id] = model; return model;
+    this.cache[id] = model; this.loadBin(id, model); return model;
+  },
+  /* real 3D models. File: uint32 parts, per part (float x,y,z, uint32 verts), then 14 bytes per vertex:
+     int16 xyz (x10000), rgb (sRGB), material (0 gloss, 1 glass, 2 paint), int8 normal, pad. Part 0 = body, rest = wheels. */
+  loadBin(id, model) {
+    fetch((model.spec.bike ? 'bike_' : 'car_') + id + '.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(buf => {
+      if (this.cache[id] !== model) return;
+      const v = new DataView(buf), lut = [], heads = [], n = v.getUint32(0, true);
+      for (let i = 0; i < 256; i++) lut[i] = Math.pow(i / 255, 2.2);
+      for (let p = 0; p < n; p++) { const o = 4 + p * 16; heads.push([v.getFloat32(o, true), v.getFloat32(o + 4, true), v.getFloat32(o + 8, true), v.getUint32(o + 12, true)]); }
+      let o = 4 + n * 16;
+      const meshes = heads.map(h => {
+        const mb = new MB();
+        for (let i = 0; i < h[3]; i++, o += 14) {
+          const m = v.getUint8(o + 9), paint = m === 2;
+          mb.v(v.getInt16(o, true) / 10000, v.getInt16(o + 2, true) / 10000, v.getInt16(o + 4, true) / 10000,
+            v.getInt8(o + 10) / 127, v.getInt8(o + 11) / 127, v.getInt8(o + 12) / 127,
+            paint ? [0, 0, 0] : [lut[v.getUint8(o + 6)], lut[v.getUint8(o + 7)], lut[v.getUint8(o + 8)]],
+            paint ? M_PAINT : m === 1 ? M_GLASS : M_GLOSS);
+        }
+        return mb;
+      });
+      const body = meshes[0];
+      if (model.spec.bike) {
+        const rider = buildBikeGeometry(Object.assign({ riderOnly: true }, model.spec)).mb;
+        body._ens(rider.n); body.d.set(rider.d.subarray(0, rider.n), body.n); body.n += rider.n;
+      }
+      model.body = body.build(R.gl);
+      model.wheelPos = heads.slice(1).map((h, i) => ({ x: h[0], y: h[1], z: h[2], front: h[2] > 0, side: h[0] < 0 ? -1 : 1, mesh: meshes[i + 1].build(R.gl) }));
+    }).catch(() => {});   // file missing: keep the old low-poly model
   },
   shadowMesh() {
     if (this.shadow) return this.shadow;
@@ -1192,9 +1222,9 @@ function drawCar(id, colorId, x, y, z, yaw, pitch, roll, spin, steer, shadowY, s
   R.draw(cm.body, _mA, paint, gem ? 1.45 : 1.0);
   for (let i = 0; i < cm.wheelPos.length; i++) {
     const wp = cm.wheelPos[i];
-    m4.model(_mB, wp.x, cm.spec.wr, wp.z, wp.front ? steer : 0, -spin, 0, 1, 1, 1);
+    m4.model(_mB, wp.x, wp.y === undefined ? cm.spec.wr : wp.y, wp.z, wp.front ? steer : 0, -spin, 0, 1, 1, 1);
     m4.mul(_mC, _mA, _mB);
-    R.draw(cm.wheel, _mC, paint, 1);
+    R.draw(wp.mesh || cm.wheel, _mC, paint, 1);
   }
   if (shadowA > 0) {
     m4.model(_mB, x, shadowY, z, yaw, pitch, 0, cm.W * 0.78, 1, cm.L * 0.62);
@@ -1334,75 +1364,35 @@ class TB {
 }
 
 /* map definition -> Track */
+/* closed racing circuit: long main straight + U-turn "fingers"; start line = finish line */
+const LAPS = 5, CR = 35;
 function generateTrack(def) {
-  let best = null;
-  for (let t = 0; t < 14; t++) { const T = genTrackOnce(t ? Object.assign({}, def, { seed: def.seed + t * 7919 }) : def); if (!best || T.bad < best.bad) best = T; if (!best.bad) break; }
-  return best;
-}
-function genTrackOnce(def) {
-  const r = rng(def.seed), tb = new TB(r), wts = Object.assign({ curve: 3, tcurve: 3, scurve: 2, hairpin: 1, hill: 2, jump: 1.2, highjump: 0.4, mountain: 0.2, bridge: 0.3, tunnel: 0.4, bumps: 1 }, def.weights || {});
-  const W0 = def.width || 16;
-  tb.w = W0; tb.begin('start'); tb.straight(90, { kind: 'start' });
-  const queue = (def.must || []).slice();
-  for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = queue[i]; queue[i] = queue[j]; queue[j] = t; }
-  // interleave guaranteed features with random ones
-  const total = def.len || 2400;
-  const pick = () => {
-    let sum = 0; const keys = Object.keys(wts); keys.forEach(k => sum += wts[k]);
-    let v = r() * sum; for (const k of keys) { v -= wts[k]; if (v <= 0) return k; }
-    return 'curve';
+  const r = rng(def.seed), G2 = CR * 2, n = 2 + Math.floor(r() * 3), W = G2 * (2 * n + 1), deps = [];
+  for (let k = 0; k < n; k++) deps.push(110 + Math.floor(r() * (n > 3 ? 70 : 140)));
+  const H = Math.max(...deps) + 130 + Math.floor(r() * 80), V = [[W, 0], [W, H]];
+  deps.forEach((D, k) => { const x1 = W - G2 * (2 * k + 1), x2 = x1 - G2; V.push([x1, H], [x1, H - D], [x2, H - D], [x2, H]); });
+  V.push([0, H], [0, 0]);
+  const mir = r() < 0.5 ? -1 : 1, pts = [], feats = [];
+  let cur = [W / 2, 0], L = 0;
+  const add = (u, v, kind) => {
+    const x = (v - H / 2) * mir, z = u - W / 2, q = pts[pts.length - 1];
+    if (q) { const d = Math.hypot(x - q.x, z - q.z); if (d < 0.01) return; L += d; }
+    pts.push({ x, y: 0.5, z, w: def.width, s: L, wall: true, tun: false, kind, safe: false });
   };
-  const turnDir = () => {
-    const d = Math.hypot(tb.x, tb.z);
-    if (d > 260) { const target = Math.atan2(-tb.x, -tb.z), diff = angDiff(target, tb.hd); if (Math.abs(diff) > 0.5 && r() < Math.min(0.9, d / 520)) return diff > 0 ? 1 : -1; }
-    return r() < 0.5 ? 1 : -1;
-  };
-  const build = type => {
-    const sg = turnDir();
-    switch (type) {
-      case 'curve': tb.arc(sg * (35 + r() * 50), 70 + r() * 90, {}); break;
-      case 'tcurve': tb.straight(40 + r() * 20, { safe: true }); tb.log('tcurve', { dir: sg }); tb.arc(sg * (84 + r() * 12), 24 + r() * 6, { kind: 'tight' }); break;
-      case 'scurve': { const a = 28 + r() * 26, rad = 60 + r() * 50; tb.arc(sg * a, rad, {}); tb.arc(-sg * a * 2, rad, {}); tb.arc(sg * a, rad, {}); break; }
-      case 'hairpin': tb.straight(46, { safe: true }); tb.log('tcurve', { dir: sg }); tb.arc(sg * 178, 34, { kind: 'tight' }); break;
-      case 'hill': { const up = r() < 0.5 ? 1 : -1; const dy = up * (8 + r() * 9); if (tb.y + dy < 2) { tb.run(150, { dy: 10 + r() * 6 }); } else { tb.run(150, { dy }); } tb.run(60, {}); break; }
-      case 'bumps': { for (let k = 0; k < 3; k++) { tb.run(46, { dy: 2.2 }); tb.run(46, { dy: -2.2 }); } break; }
-      case 'jump': tb.jump(false); break;
-      case 'highjump': tb.jump(true); break;
-      case 'mountain': tb.mountainJump(); break;
-      case 'bridge': tb.straight(30, { safe: true }); tb.bridge(90 + Math.floor(r() * 50)); break;
-      case 'tunnel': tb.tunnel(90 + Math.floor(r() * 110), r() < 0.35 ? sg * 40 : 0); break;
-    }
-  };
-  const bigOnes = { jump: 1, highjump: 1, mountain: 1, bridge: 1, tunnel: 1 };
-  let guard = 0;
-  while (tb.s < total && guard++ < 200) {
-    const type = queue.length && (tb.s > 60 + guard * 0 && r() < 0.55 || tb.s > total * 0.7) ? queue.shift() : pick();
-    let ok = false;
-    for (let attempt = 0; attempt < 5 && !ok; attempt++) {
-      const k = tb.snap();
-      build(attempt < 3 ? type : (r() < 0.5 ? 'curve' : 'scurve'));
-      if (tb.y < 0.6 || (tb.s > total + 500)) { tb.restore(k); continue; }
-      if (tb.collides(k.n - 1, k.len)) { tb.restore(k); continue; }
-      tb.register(k.n - 1, k.len); ok = true;
-      if (attempt >= 3 && bigOnes[type] && queue.indexOf(type) < 0) queue.unshift(type);
-    }
-    if (!ok) { tb.straight(60, {}); tb.register(tb.strips.length - 1, Math.max(0, tb.cur.length - 31)); }
-    // breathing room between features
-    if (!ok || r() < 0.8) { tb.straight(30 + r() * 60, { safe: true }); tb.register(tb.strips.length - 1, Math.max(0, tb.cur.length - 46)); }
-  }
-  while (queue.length && guard++ < 260) {   // anything still owed
-    const type = queue.shift(), k = tb.snap(); build(type);
-    if (tb.collides(k.n - 1, k.len) || tb.y < 0.6) tb.restore(k); else tb.register(k.n - 1, k.len);
-    tb.straight(40, { safe: true });
-  }
-  tb.straight(120, { kind: 'finish', safe: false });
-  const T = new Track(def, tb);
-  const grid = new Map(), pts = tb.strips.flat().filter((p, i) => i % 3 === 0); T.bad = 0; T.roadPts = pts;
-  for (const p of pts) {
-    const ix = Math.floor(p.x / 30), iz = Math.floor(p.z / 30);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of grid.get(ckey(ix + a, iz + b)) || []) if (Math.abs(q.s - p.s) > 100 && Math.abs(q.y - p.y) < 9 && Math.hypot(q.x - p.x, q.z - p.z) < 22) T.bad++;
-    const k = ckey(ix, iz); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p);
-  }
+  const line = to => { const n2 = Math.max(1, Math.ceil(Math.hypot(to[0] - cur[0], to[1] - cur[1]) / DS)); for (let i = 1; i <= n2; i++) add(lerp(cur[0], to[0], i / n2), lerp(cur[1], to[1], i / n2), 'road'); cur = to; };
+  const unit = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  add(cur[0], cur[1], 'road');
+  V.forEach((B, i) => {
+    const a = unit(i ? V[i - 1] : [0, 0], B), b = unit(B, i + 1 < V.length ? V[i + 1] : [W, 0]);
+    const st = [B[0] - a[0] * CR, B[1] - a[1] * CR];
+    line(st);
+    for (let k = 1; k <= 28; k++) { const t = k / 28 * PI / 2, c = Math.cos(t), sn = Math.sin(t); add(st[0] + b[0] * CR * (1 - c) + a[0] * CR * sn, st[1] + b[1] * CR * (1 - c) + a[1] * CR * sn, 'tight'); }
+    cur = [B[0] + b[0] * CR, B[1] + b[1] * CR];
+  });
+  line([W / 2, 0]);
+  for (let k = 0; k < n * 2; k++) feats.push({ type: 'uturn' });
+  const T = new Track(def, { strips: [pts], feats, s: L });
+  T.lap = L; T.total = L * LAPS; T.checkpoints = []; T.roadPts = pts.filter((p, i) => i % 3 === 0);
   return T;
 }
 
@@ -1448,7 +1438,7 @@ class Track {
       const arr = this.grid.get(ckey(ix + a, iz + b)); if (!arr) continue;
       for (let k = 0; k < arr.length; k++) {
         const p = arr[k];
-        if (sRef !== null && Math.abs(p.s - sRef) > 260) continue;
+        if (sRef !== null) { const d = Math.abs(p.s - sRef); if (Math.min(d, this.lap - d) > 260) continue; }
         const st = this.strips[p.si]; if (p.i + 1 >= st.length) continue;
         const q = st[p.i + 1];
         const sx = q.x - p.x, sz = q.z - p.z, sl2 = sx * sx + sz * sz || 1;
@@ -1469,13 +1459,14 @@ class Track {
   }
   /* lane-center sample near distance s (main strips only) for placing cars */
   sampleAt(s) {
+    s = ((s % this.lap) + this.lap) % this.lap;
     let best = null, bd = 1e9;
     this.strips.forEach(st => { if (st[0].kind === 'bridgeU') return; for (let i = 0; i < st.length; i++) { const d = Math.abs(st[i].s - s); if (d < bd) { bd = d; best = st[i]; } } });
     return best;
   }
   gridSlot(i) {   // start grid slot: 2 columns, rows back from the line
     const row = Math.floor(i / 2), col = i % 2 === 0 ? 1 : -1;
-    const p = this.sampleAt(Math.max(4, 44 - row * 11));
+    const p = this.sampleAt(-6 - row * 11);
     return { x: p.x + p.nx * col * 3.4, z: p.z + p.nz * col * 3.4, y: p.y, hd: p.hd, s: p.s };
   }
 }
@@ -1504,6 +1495,11 @@ const THEMES = {
   aurora: { sky: { top: '#020817', hor: '#10264a', sun: [-.3, .3, .5], sunCol: '#7fb0ff', sunPow: .45, cloud: 0, stars: .95, aurora: 1.1, amb: .95, fogN: 100, fogF: 950 }, gnd: ['#cfdceb', '#b8c9de'], emb: ['#d9e4f0', '#5d6e86'], road: '#2b3038', bar: ['#dfe9f5', '#33d6a6'], deco: [['snowpine', 5], ['crystal', 2, ['#46f2c4', '#8e7bff']], ['rock', 1]], far: '#24385e', farH: 220, night: true, lampCol: '#d6f0ff' }
 };
 
+/* sunset look for day themes */
+['valley','alpine','lake'].forEach(k => { const t = THEMES[k]; if (!t) return;
+  Object.assign(t.sky, { top: '#33507f', hor: '#ff9d55', sun: [.25, .16, .95], sunCol: '#ffb060', sunPow: 1.45, cloud: 1, amb: .92, fogN: 170, fogF: 1150 });
+  Object.assign(t, { gnd: ['#4d6b32', '#3d5628'], road: '#2b2d33', far: '#59617f', farH: 190, snowCap: true, deco: [['pine', 7], ['rock', 2], ['bush', 1]] });
+});
 /* every map has T-curves and jumps; bridges, tunnels, mountain jumps and high jumps are spread across the set */
 const MAPS = [
   { name: 'Green Valley', theme: 'valley', seed: 1101, len: 2300, must: ['tcurve', 'tcurve', 'jump', 'bridge', 'hill'], weights: { curve: 4, scurve: 3 } },
@@ -1569,7 +1565,7 @@ const MAPS = [
   ['Hampi Rocks', 'canyon'],
   ['Khardung Summit', 'aurora']
 ].forEach(([name, theme], i) => MAPS.push({ name, theme, seed: 5003 + i * 137, len: 2400 + (i % 5) * 200, must: ['tcurve', 'scurve', i % 2 ? 'bridge' : 'tunnel', i % 3 ? 'jump' : 'mountain', 'hill'], weights: { curve: 4, scurve: 5, hairpin: 1 + i % 2 } }));
-MAPS.forEach((m, i) => { m.id = i; m.width = 16; });
+MAPS.forEach((m, i) => { m.id = i; m.width = 18; m.name += ' Circuit'; });
 /* ===== world meshes: road, barriers, embankments, bridge, tunnel, gantries ===== */
 MB.prototype.beam = function (a, b, t, col, m) {
   let dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
@@ -1684,8 +1680,7 @@ function buildStartFinish(track, th, B) {
     const n = 14; for (let k = 0; k < n; k++) for (let r = 0; r < 2; r++) mb.box(-hw + (k + 0.5) * (hw * 2) / n, 9.2 + (r ? 0.4 : -0.4), 0.58, (hw * 2) / n, 0.8, 0.06, (k + r) % 2 ? wht : blk, 0);
     mb.setT(0, 0, 0, 0, 1);
   };
-  const s0 = track.sampleAt(44); if (s0) checker(s0);
-  const s1 = track.sampleAt(track.total); if (s1) checker(s1);
+  const s0 = track.sampleAt(0); if (s0) checker(s0);
 }
 
 function buildSigns(track, th, B) {
@@ -1914,12 +1909,14 @@ function buildGround(track, th, rand) {
     mb.v(x0, 0, z0, 0, 1, 0, a, m); mb.v(x1, 0, z1, 0, 1, 0, c, m); mb.v(x1, 0, z0, 0, 1, 0, bb, m);
   }
   // far mountains
-  const fc = lin(th.far), n = 34;
+  const fc = lin(th.far), n = 34, reach = track.roadPts.reduce((m, p) => Math.max(m, Math.hypot(p.x - cx, p.z - cz)), 0);
   for (let k = 0; k < n; k++) {
-    const a = k / n * TAU + rand() * 0.2, rad = ext * 0.55 + rand() * ext * 0.3; let h = th.farH * (0.55 + rand() * 1.0), w = 130 + rand() * 170;
+    const a = k / n * TAU + rand() * 0.2, spread = rand() * 250; let h = th.farH * (0.55 + rand() * 1.0), w = 130 + rand() * 170;
+    const rad = reach + w + 200 + spread;
     const mx = cx + Math.cos(a) * rad, mz = cz + Math.sin(a) * rad, gap = track.roadPts.reduce((m, p) => Math.min(m, Math.hypot(p.x - mx, p.z - mz)), 1e9) - 40;
     if (gap < w) { h *= Math.max(0, gap) / w; w = gap; }
-    if (w > 50) mb.cyl(cx + Math.cos(a) * rad, -2, cz + Math.sin(a) * rad, w, w * 0.07, h, 6 + Math.floor(rand() * 2), mixc(fc, lin(th.gnd[0]), 0.15 + rand() * 0.2), 0, true, false);
+    if (w > 50) { const sg = 6 + Math.floor(rand() * 2); mb.cyl(mx, -2, mz, w, w * 0.07, h, sg, mixc(fc, lin(th.gnd[0]), 0.15 + rand() * 0.2), 0, true, false);
+      if (th.snowCap) mb.cyl(mx, -2 + h * 0.62, mz, w * 0.435, w * 0.075, h * 0.385, sg, lin('#f1e4e6'), 0, true, false); }
   }
   return mb;
 }
@@ -1954,16 +1951,14 @@ const G = {
 
 function newCar(id, colorId, name, isMe) {
   return { id, col: colorId, name, isMe, x: 0, y: 0, z: 0, hd: 0, vx: 0, vz: 0, vy: 0, vyg: 0, air: false, airT: 0, steer: 0, pitch: 0, roll: 0, spin: 0,
-    s: 0, cp: -1, fin: null, lastY: 0, hitCd: 0, speed: 0, slot: 0, rank: 1, tx: 0, ty: 0, tz: 0, thd: 0, tv: 0, flick: 0 };
+    s: 0, dist: 0, cp: -1, fin: null, lastY: 0, hitCd: 0, speed: 0, slot: 0, rank: 1, tx: 0, ty: 0, tz: 0, thd: 0, tv: 0, flick: 0 };
 }
 function placeAtSlot(c, slot) {
   const g = G.track.gridSlot(slot);
-  c.x = g.x; c.z = g.z; c.y = g.y; c.hd = g.hd; c.vx = c.vz = c.vy = 0; c.air = false; c.s = g.s; c.cp = -1; c.fin = null; c.lastY = g.y; c.steer = 0; c.pitch = 0; c.roll = 0; c.speed = 0; c.slot = slot;
+  c.x = g.x; c.z = g.z; c.y = g.y; c.hd = g.hd; c.vx = c.vz = c.vy = 0; c.air = false; c.s = g.s; c.dist = g.s - G.track.lap; c.cp = -1; c.fin = null; c.lastY = g.y; c.steer = 0; c.pitch = 0; c.roll = 0; c.speed = 0; c.slot = slot;
 }
 function respawn(c) {
-  const cp = c.cp >= 0 ? G.track.checkpoints[c.cp] : null;
-  if (cp) { c.x = cp.x; c.z = cp.z; c.y = cp.y + 0.3; c.hd = cp.hd; c.s = cp.s; c.lastY = cp.y; }
-  else placeAtSlot(c, c.slot);
+  const p = G.track.sampleAt(c.s); c.x = p.x; c.z = p.z; c.y = p.y + 0.3; c.hd = p.hd; c.lastY = p.y;
   c.vx = c.vz = c.vy = 0; c.air = false; c.airT = 0; c.speed = 0; c.flick = 1.5;
   if (c.isMe) { G.cam.init = false; toast('Back on the road'); }
 }
@@ -2004,7 +1999,10 @@ function stepCar(c, inp, dt) {
     else { c.air = true; c.vy = Math.min(c.vyg, VYMAX); c.y += c.vy * dt; c.airT = 0; }
   } else { c.air = true; c.vy = Math.min(c.vyg, VYMAX); c.y += c.vy * dt; c.airT = 0; }
   if (q) {
-    c.s = q.s;
+    let d = q.s - c.s; if (d < -tr.lap / 2) d += tr.lap; else if (d > tr.lap / 2) d -= tr.lap;
+    const was = Math.floor(c.dist / tr.lap); c.dist += d; c.s = q.s;
+    const now = Math.floor(c.dist / tr.lap);
+    if (c.isMe && now > was && now > (c.best || 0) && now < LAPS) { c.best = now; toast(now === LAPS - 1 ? 'Final lap!' : 'Lap ' + (now + 1) + '/' + LAPS); }
     if (!c.air) {
       fwd = c.vx * Math.sin(c.hd) + c.vz * Math.cos(c.hd);
       if (q.slope && Math.abs(fwd) > 0.1) { const f2 = fwd - 9.8 * q.slope * 0.45 * dt * Math.sign(fwd) * (Math.abs(q.slope) < 0.5 ? 1 : 0); c.vx += (f2 - fwd) * Math.sin(c.hd); c.vz += (f2 - fwd) * Math.cos(c.hd); }
@@ -2031,10 +2029,7 @@ function stepCar(c, inp, dt) {
   if (c.air) tp = Math.atan2(c.vy, Math.max(4, Math.abs(c.speed))) * 0.8; else if (q) tp = Math.atan(q.slope) * (c.speed >= 0 ? 1 : -1);
   c.pitch += (tp - c.pitch) * Math.min(1, dt * 8);
   c.roll += (-c.steer * Math.min(1, Math.abs(c.speed) / (vmax * 0.6 + 1)) * 0.07 - c.roll) * Math.min(1, dt * 6);
-  // checkpoints
-  const cps = tr.checkpoints;
-  if (!c.air) while (c.cp + 1 < cps.length && c.s >= cps[c.cp + 1].s) { c.cp++; if (c.isMe) toast('Checkpoint'); }
-  if (!c.fin && c.s >= tr.total && !c.air) { c.fin = G.t; if (c.isMe) onFinish(); }
+  if (c.fin === null && c.dist >= tr.total) { c.fin = +(G.mode === 'mp' ? (performance.now() - G.goAt) / 1000 : G.t).toFixed(2); if (c.isMe) onFinish(); }
   if ((c.y < c.lastY - 24 || c.airT > 6) && !c.fin) respawn(c);
 }
 
@@ -2061,7 +2056,7 @@ function startRaceNow(mapIdx, mode, players) {
     players.forEach((p, i) => { if (!p.me) { const rc = newCar(p.car, p.col, p.name, false); placeAtSlot(rc, i); rc.tx = rc.x; rc.ty = rc.y; rc.tz = rc.z; rc.thd = rc.hd; G.remotes.set(p.peer, rc); G.cars.push(rc); } });
   }
   placeAtSlot(G.me, slot);
-  G.t = 0; G.state = 'countdown'; G.countdown = 3.99; G.cam.init = false; G.paused = false; G.finishedAt = 0; G.shake = 0; G.winShown = false; if ($('winb')) $('winb').classList.remove('on'); if ($('board')) $('board')._k = '';
+  G.go = false; G.t = 0; G.state = 'countdown'; G.countdown = 3.99; G.cam.init = false; G.paused = false; G.finishedAt = 0; G.shake = 0; G.winShown = false; if ($('winb')) $('winb').classList.remove('on'); if ($('board')) $('board')._k = '';
   buildMinimap();
   Snd.resume(); Snd.startEngine();
   showScreen('hud'); $('result').classList.add('hide'); $('pause').classList.add('hide');
@@ -2082,11 +2077,11 @@ function onFinish() {
   let coins = 0, xp = 0, extra = '';
   if (solo) {
     coins = REWARD.solo; xp = REWARD.xpSolo;
-    const key = G.mapIdx, best = SAVE.best[key];
+    const key = 'lap' + G.mapIdx, best = SAVE.best[key];
     if (!best || t < best) { SAVE.best[key] = t; if (best) { coins += REWARD.soloBest; extra = 'New best time!'; } else extra = 'First finish!'; }
     G.resultData = { t, coins, xp, extra, best: SAVE.best[key] };
     finishRewards(coins, xp); setTimeout(showSoloResult, 1600);
-  } else { Net.sendFinish(t); setTimeout(() => Net.checkResults(true), 1200); }
+  } else { Net.sendFinish(G.me.fin); setTimeout(() => Net.checkResults(true), 1200); }
   Snd.beep(true);
 }
 function finishRewards(coins, xp) { SAVE.coins += coins; SAVE.xp += xp; SAVE.races++; persist(); refreshProfileUI(); }
@@ -2099,7 +2094,7 @@ const fmtTime = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + 
 
 /* ---------- frame ---------- */
 function updateRank() {
-  const all = G.cars.slice().sort((a, b) => (a.fin !== null && b.fin !== null) ? a.fin - b.fin : a.fin !== null ? -1 : b.fin !== null ? 1 : b.s - a.s);
+  const all = G.cars.slice().sort((a, b) => (a.fin !== null && b.fin !== null) ? a.fin - b.fin : a.fin !== null ? -1 : b.fin !== null ? 1 : b.dist - a.dist);
   all.forEach((c, i) => c.rank = i + 1);
 }
 function raceFrame(dt) {
@@ -2108,10 +2103,14 @@ function raceFrame(dt) {
   const I = { l: inp.l || k.ArrowLeft || k.KeyA ? 1 : 0, r: inp.r || k.ArrowRight || k.KeyD ? 1 : 0, gas: inp.gas || k.ArrowUp || k.KeyW ? 1 : 0, brake: inp.brake || k.ArrowDown || k.KeyS || k.Space ? 1 : 0 };
   if (G.state === 'countdown') {
     if (checkRot()) { updateRank(); return; }
+    if (G.mode === 'mp' && !G.go) {
+      G.go = Net.sync();
+      if (!G.go) { $('cd').textContent = 'WAIT'; $('cd').classList.remove('hide'); updateRank(); return; }
+    }
     const prev = Math.ceil(G.countdown); G.countdown -= dt; const now = Math.ceil(G.countdown);
     if (now !== prev && now > 0) Snd.beep(false);
     $('cd').textContent = now > 0 ? now : 'GO!'; $('cd').classList.toggle('hide', G.countdown < -0.7);
-    if (G.countdown <= 0) { G.state = 'race'; Snd.beep(true); }
+    if (G.countdown <= 0) { G.goAt = performance.now(); G.state = 'race'; Snd.beep(true); }
     I.gas = 0; I.l = I.r = 0; I.brake = 0;
     G.cars.forEach(c => { if (c.isMe) stepCar(c, { l: 0, r: 0, gas: 0, brake: 0 }, dt); });
   } else if (G.state === 'race') {
@@ -2182,8 +2181,8 @@ function updateHUD() {
   const c = G.me, vmax = CARS[c.id].kmh / 3.6 * SPEED_SCALE, kmh = Math.abs(c.speed) / SPEED_SCALE * 3.6;
   $('spd').textContent = Math.round(kmh); $('fx').style.opacity = clamp((kmh - 90) / 260, 0, 0.55).toFixed(2); $('spdbar').style.width = clamp(kmh / CARS[c.id].kmh * 100, 0, 100) + '%';
   $('tmr').textContent = fmtTime(Math.max(0, G.t));
-  $('pos').textContent = G.cars.length > 1 ? 'P' + c.rank + '/' + G.cars.length : '';
-  $('prog').style.width = clamp(c.s / G.track.total * 100, 0, 100) + '%';
+  $('pos').textContent = 'L' + clamp(Math.floor(c.dist / G.track.lap) + 1, 1, LAPS) + '/' + LAPS + (G.cars.length > 1 ? ' P' + c.rank + '/' + G.cars.length : '');
+  $('prog').style.width = clamp(c.dist / G.track.total * 100, 0, 100) + '%';
   drawMiniDots();
   if (G.mode === 'mp') updateBoard();
   else if ($('board')) $('board').style.display = 'none';
@@ -2412,6 +2411,14 @@ const Net = {
     this.unsub = r.onPeers(() => this.onChange());
     this.onChange();
   },
+  sync() {   // everyone loads first, then the host gives one common GO
+    if (!this.room) return true;
+    const rid = this.lastRid, now = performance.now();
+    if (this.readyRid !== rid) { this.readyRid = rid; this.wait = now; this.room.presence({ ready: rid }); }
+    const ps = this.players(), host = ps.find(p => p.host);
+    if (this.isHost) { const ok = ps.every(p => p.pr.ready === rid) || now - this.wait > 12000; if (ok) this.room.presence({ go: rid }); return ok; }
+    return (host && host.pr.go === rid) || now - this.wait > 16000;
+  },
   setMap(i) { this.hostMap = i; if (this.room) this.room.presence({ map: i }); },
   startRace() {
     if (!this.isHost) return; const ps = this.players(); this.rid = (this.rid || 0) + 1;
@@ -2426,19 +2433,19 @@ const Net = {
     if (host && !this.inRace && (host.pr.rid | 0) > this.lastRid && host.st === 'race') {
       this.lastRid = host.pr.rid | 0; this.inRace = true; this.resultShown = false;
       const list = ps.slice(0, MAX_PLAYERS).map(p => ({ peer: p.peer, me: p.me, uid: p.uid, name: p.name, car: p.car, col: p.col }));
-      this.room.presence({ st: 'race', fin: null, x: null, v: null, s: 0 });
+      this.readyRid = null; this.room.presence({ st: 'race', fin: null, x: null, v: null, s: 0, d: null, ready: null });
       startRace(host.pr.map | 0, 'mp', list);
     }
     if (this.inRace) {   // remote cars
       ps.forEach(p => { if (p.me) return; const rc = G.remotes.get(p.peer); if (!rc) return; const q = p.pr;
-        if (typeof q.x === 'number') { rc.tx = q.x; rc.ty = q.y; rc.tz = q.z; rc.thd = q.r; rc.tv = q.v || 0; rc.s = q.s || 0; }
+        if (typeof q.x === 'number') { rc.tx = q.x; rc.ty = q.y; rc.tz = q.z; rc.thd = q.r; rc.tv = q.v || 0; rc.s = q.s || 0; if (typeof q.d === 'number') rc.dist = q.d; }
         rc.fin = typeof q.fin === 'number' ? q.fin : null; });
     }
   },
   tick(dt) {
     this.sendT -= dt;
     if (this.sendT <= 0 && G.me) { this.sendT = 0.09; const c = G.me;
-      this.room.presence({ x: +c.x.toFixed(1), y: +c.y.toFixed(1), z: +c.z.toFixed(1), r: +c.hd.toFixed(2), v: +c.speed.toFixed(1), s: +c.s.toFixed(0), st: c.fin !== null ? 'fin' : 'race' }); }
+      this.room.presence({ x: +c.x.toFixed(1), y: +c.y.toFixed(1), z: +c.z.toFixed(1), r: +c.hd.toFixed(2), v: +c.speed.toFixed(1), s: +c.s.toFixed(0), d: +c.dist.toFixed(0), st: c.fin !== null ? 'fin' : 'race' }); }
     this.chkT -= dt;
     if (this.chkT <= 0) {   // players who left mid race: stop their car, drop it after 4 s
       this.chkT = 0.5; const alive = new Set(this.room.peers().map(p => p.peer));
@@ -2588,7 +2595,7 @@ function mapFeatures(i) {
   if (UI.mapInfo && UI.mapInfo[i]) return UI.mapInfo[i];
   UI.mapInfo = UI.mapInfo || [];
   const T = generateTrack(MAPS[i]), cnt = {}; T.feats.forEach(f => cnt[f.type] = (cnt[f.type] || 0) + 1);
-  const chips = []; if (cnt.tcurve) chips.push('T-curve x' + cnt.tcurve); if (cnt.jump) chips.push('Jump'); if (cnt.highjump) chips.push('High jump'); if (cnt.mountain) chips.push('Mountain jump'); if (cnt.bridge) chips.push('Bridge'); if (cnt.tunnel) chips.push('Tunnel');
+  const chips = []; chips.push(LAPS + ' Laps'); if (cnt.uturn) chips.push('U-turn x' + cnt.uturn); if (cnt.jump) chips.push('Jump'); if (cnt.highjump) chips.push('High jump'); if (cnt.mountain) chips.push('Mountain jump'); if (cnt.bridge) chips.push('Bridge'); if (cnt.tunnel) chips.push('Tunnel');
   return UI.mapInfo[i] = { len: T.total, chips };
 }
 function openMaps() {
@@ -2599,7 +2606,7 @@ function openMaps() {
     const th = THEMES[m.theme], f = mapFeatures(i), b = document.createElement('button');
     b.className = 'mapc' + (i === UI.mapSel ? ' sel' : ''); b.dataset.i = i;
     b.style.background = 'linear-gradient(160deg,' + th.sky.top + ' 0%,' + th.sky.hor + ' 62%,' + th.gnd[0] + ' 62.5%,' + th.gnd[1] + ' 100%)';
-    const best = SAVE.best[i];
+    const best = SAVE.best['lap' + i];
     b.innerHTML = '<div class="no">' + String(i - mBase() + 1).padStart(2, '0') + '</div><div class="n">' + esc(m.name) + '</div><div class="m">' + (f.len / 1000).toFixed(1) + ' km' + (best ? ' &middot; best ' + fmtTime(best) : '') + '</div><div class="chips">' + f.chips.map(c => '<b>' + c + '</b>').join('') + '</div>';
     b.onclick = () => { UI.mapSel = i; Snd.click(); document.querySelectorAll('.mapc').forEach(e => e.classList.toggle('sel', +e.dataset.i === i)); $('mapInfo').textContent = m.name; };
     g.appendChild(b);
@@ -2657,7 +2664,7 @@ function showSoloResult() {
   $('rHome').onclick = () => { $('result').classList.add('hide'); leaveToMenu(); };
 }
 function showMpResult() {
-  const all = G.cars.slice().sort((a, b) => (a.fin !== null && b.fin !== null) ? a.fin - b.fin : a.fin !== null ? -1 : b.fin !== null ? 1 : b.s - a.s);
+  const all = G.cars.slice().sort((a, b) => (a.fin !== null && b.fin !== null) ? a.fin - b.fin : a.fin !== null ? -1 : b.fin !== null ? 1 : b.dist - a.dist);
   const rank = all.indexOf(G.me) + 1, coins = rank <= 3 ? REWARD.mp[rank - 1] : REWARD.mpOther;
   finishRewards(coins, REWARD.xpMp); if (rank === 1) SAVE.wins++;
   const ord = i => ['1st', '2nd', '3rd'][i] || (i + 1) + 'th';
@@ -3000,6 +3007,7 @@ function popup(text, yes) {
   pops.appendChild(d); d.onclick = e => { const a = e.target.dataset.a; if (!a) return; d.remove(); if (a === 'y') yes(); }; setTimeout(() => d.remove(), 20000);
 }
 const watch = id => c.subscribe(T + 'on/' + id);
+function rename(id, name) { const n = String(name || '').slice(0, 14); if (n && id in friends() && friends()[id] !== n) { friends()[id] = n; persist(); draw(); if (chat === id) drawChat(); } }
 function addFriend(id, name) { friends()[id] = name; persist(); watch(id); draw(); }
 function say(key, line) { (logs[key] = logs[key] || []).push(line); if (logs[key].length > 30) logs[key].shift(); if (chat === key) drawChat(); else toast(line); }
 function drawChat() {
@@ -3084,6 +3092,7 @@ async function joinRoom(code, bike) {
 function receive(m) {
   const f = clean(m.f), n = String(m.n || 'Player').slice(0, 14), known = f in friends(), t = String(m.t || '').slice(0, 120);
   if (!f || f === me) return;
+  if (m.n) rename(f, m.n);
   if (m.k === 'find') { send(f, { k: 'profile', car: (CARS[SAVE.car] || {}).name }); return; }
   if (m.k === 'profile') {
     if (!found || found.id !== f) return; found.name = n;
@@ -3112,9 +3121,9 @@ function start() {
   me = clean(SAVE.uid);
   c = mqtt.connect('wss://broker.emqx.io:8084/mqtt');
   c.on('connect', () => { c.subscribe(T + 'p/' + me); Object.keys(friends()).forEach(watch); });
-  c.on('message', (topic, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; } if (!m) return; if (topic.startsWith(T + 'on/')) { const id = topic.slice(T.length + 3); seen[id] = Date.now(); info[id] = String(m.s || 'Online').slice(0, 20); } else receive(m); });
+  c.on('message', (topic, buf) => { let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; } if (!m) return; if (topic.startsWith(T + 'on/')) { const id = topic.slice(T.length + 3); seen[id] = Date.now(); info[id] = String(m.s || 'Online').slice(0, 20); rename(id, m.n); } else receive(m); });
   setInterval(() => {
-    if (c.connected) c.publish(T + 'on/' + me, JSON.stringify({ s: Net.room ? 'In room' : lobby ? 'In lobby' : G.state === 'race' ? 'Racing' : 'Online' }));
+    if (c.connected) c.publish(T + 'on/' + me, JSON.stringify({ n: SAVE.name, s: Net.room ? 'In room' : lobby ? 'In lobby' : G.state === 'race' ? 'Racing' : 'Online' }));
     if (lobby && lobby.host !== me && !online(lobby.host)) { lobby = null; toast('Lobby host went offline'); }
     drawBar(); draw();
   }, 5000);
@@ -3125,7 +3134,7 @@ start();
 </script>
 <script>
 /* ===== update check: asks GitHub for the newest release. Raise APP_VERSION with every update. ===== */
-const APP_VERSION = 3;
+const APP_VERSION = 8;
 if (window.Capacitor) fetch('https://api.github.com/repos/jaymahajan1523-cpu/Racing-Multiplayer-./releases/latest').then(r => r.json()).then(rel => {
   const v = parseInt(String(rel.tag_name || '').slice(1), 10), apk = (rel.assets || []).find(a => a.name.endsWith('.apk'));
   if (!(v > APP_VERSION) || !apk) return;
@@ -3160,4 +3169,5 @@ if (window.Capacitor) fetch('https://api.github.com/repos/jaymahajan1523-cpu/Rac
 .speedo small{font-weight:800;color:#e6ecf7;letter-spacing:.14em;margin-top:2px}
 .speedo .sbar{width:46%;height:4px;margin-top:5px;box-shadow:0 0 8px rgba(47,168,255,.6)}
 #pos:empty{display:none}
-</style></body></html>
+</style><style>#bSolo::before{content:'🏁  '}#bMulti::before{content:'👥  '}#bShop::before{content:'🛒  '}#bGarage::before{content:'🏠  '}#bMode::before{content:'🏍️  '}</style>
+</body></html>
